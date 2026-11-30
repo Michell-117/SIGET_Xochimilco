@@ -1,0 +1,293 @@
+---
+
+---
+
+<main class="min-h-screen bg-slate-50 text-slate-800 p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Encabezado Superior -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-6 bg-orange-600 rounded-full"></span>
+          <h1 class="text-xl font-bold tracking-tight text-slate-900">
+            Actualización de Estatus y Seguimiento
+          </h1>
+        </div>
+        <p class="text-sm text-slate-500 mt-1 pl-4">
+          Consulta el expediente por folio para registrar su avance en el flujo del trámite.
+        </p>
+      </div>
+
+      <a
+        href="/tramites"
+        class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-orange-600 bg-white border border-slate-200 hover:border-orange-200 px-4 py-2 rounded-lg shadow-sm transition self-start sm:self-auto"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Volver a Bandeja
+      </a>
+    </div>
+
+    <!-- PASO 1: Buscar Expediente por Folio (Idéntico al Paso 1 de tu formulario) -->
+    <section class="bg-white border border-slate-200/90 rounded-2xl shadow-sm p-6">
+      <div class="flex items-center gap-3 mb-1">
+        <span class="bg-orange-600 text-white text-xs font-bold px-3 py-1 rounded-full">
+          Paso 1
+        </span>
+        <h2 class="text-lg font-bold text-orange-600">
+          Buscar expediente por folio.
+        </h2>
+      </div>
+      <p class="text-sm text-slate-500 mb-5">
+        Ingresa el número de folio del trámite para consultar su estado actual y opciones disponibles.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+        <!-- Campo Folio + Botón Buscar -->
+        <div class="lg:col-span-6 flex flex-col sm:flex-row items-stretch sm:items-end gap-4">
+          <div class="flex-grow">
+            <label for="input-buscar-folio" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Folio del Trámite
+            </label>
+            <input
+              type="text"
+              id="input-buscar-folio"
+              placeholder="EJ: 7/26"
+              class="w-full bg-transparent border-b border-slate-300 text-sm font-mono font-semibold text-slate-900 placeholder-slate-400 py-2 px-1 uppercase focus:outline-none focus:border-orange-600 transition"
+            />
+          </div>
+
+          <button
+            type="button"
+            id="btn-buscar-folio"
+            class="inline-flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold px-6 py-2.5 rounded-lg transition shadow-sm cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            Buscar Folio
+          </button>
+        </div>
+
+        <!-- Caja de aviso / resultado de búsqueda -->
+        <div class="lg:col-span-6 lg:border-l lg:border-slate-200 lg:pl-6">
+          <div
+            id="mensaje-busqueda-folio"
+            class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3.5 text-center text-xs text-slate-500"
+          >
+            Expediente <span id="span-folio-localizado" class="font-mono font-bold text-slate-700">--/--</span> localizado. Verifica los datos antes de actualizar.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASO 2: Información del Trámite y Formulario de Cambio de Estatus -->
+    <section id="contenedor-detalle-tramite" class="bg-white border border-slate-200/90 rounded-2xl shadow-sm p-6">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="bg-slate-800 text-white text-xs font-bold px-3 py-1 rounded-full">
+          Paso 2
+        </span>
+        <h2 class="text-lg font-bold text-slate-900">
+          Información del Trámite y Nuevo Estatus
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- COLUMNA IZQUIERDA (7 cols): Datos del Trámite (Solo Lectura) -->
+        <div class="lg:col-span-7 border border-slate-200/80 rounded-xl p-5 bg-slate-50/40 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-orange-600 rounded-full"></span>
+              <h3 class="text-base font-bold text-slate-900">
+                Datos del Expediente
+              </h3>
+            </div>
+
+            <!-- Estatus Actual Destacado -->
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Estatus actual:</span>
+              <span
+                id="detalle-status-actual"
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-sky-50 text-sky-700 border-sky-200"
+              >
+                ----
+              </span>
+            </div>
+          </div>
+
+          <!-- Grid de datos informativos -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div>
+              <span class="block text-xs font-semibold text-slate-500">Folio</span>
+              <p id="detalle-folio" class="font-mono font-bold text-orange-600 text-base mt-0.5">
+                <!-- 7/26 -->
+              </p>
+            </div>
+
+            <div>
+              <span class="block text-xs font-semibold text-slate-500">Clave del Trámite</span>
+              <p id="detalle-clave" class="font-mono text-slate-800 font-medium mt-0.5">
+                <!-- TXOCH_ROE_1 -->
+              </p>
+            </div>
+
+            <div class="sm:col-span-2">
+              <span class="block text-xs font-semibold text-slate-500">Nombre del Trámite</span>
+              <p id="detalle-nombre-tramite" class="text-slate-900 font-medium mt-0.5">
+                <!-- Registro de obra ejecutada -->
+              </p>
+            </div>
+
+            <div class="sm:col-span-2">
+              <span class="block text-xs font-semibold text-slate-500">Nombre del Peticionario</span>
+              <p id="detalle-peticionario" class="text-slate-900 font-medium mt-0.5">
+                <!-- ALMA ROCIO RAYON REYES -->
+              </p>
+            </div>
+
+            <div class="sm:col-span-2">
+              <span class="block text-xs font-semibold text-slate-500">Domicilio del Trámite</span>
+              <p id="detalle-domicilio" class="text-slate-700 mt-0.5">
+                <!-- GLADIOLAS #45, Barrio El Rosario, C.P. 16070 -->
+              </p>
+            </div>
+
+            <!-- Bloque de fechas clave -->
+            <div class="sm:col-span-2 pt-3 border-t border-slate-200/80 grid grid-cols-3 gap-3">
+              <div class="bg-white border border-slate-200/80 rounded-lg p-2.5">
+                <span class="block text-[11px] font-semibold uppercase text-slate-400">Ingreso</span>
+                <p id="detalle-fecha-ingreso" class="text-xs font-semibold text-slate-800 mt-0.5">
+                  <!-- 28/Nov/2026 -->
+                </p>
+              </div>
+
+              <div class="bg-white border border-slate-200/80 rounded-lg p-2.5">
+                <span class="block text-[11px] font-semibold uppercase text-slate-400">Compromiso</span>
+                <p id="detalle-fecha-compromiso" class="text-xs font-semibold text-slate-800 mt-0.5">
+                  <!-- 21/Ene/2027 -->
+                </p>
+              </div>
+
+              <div class="bg-white border border-slate-200/80 rounded-lg p-2.5">
+                <span class="block text-[11px] font-semibold uppercase text-slate-400">Caducidad</span>
+                <p id="detalle-fecha-caducidad" class="text-xs font-semibold text-slate-800 mt-0.5">
+                  <!-- 25/Feb/2027 -->
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA (5 cols): Formulario para Cambiar Estatus -->
+        <form id="form-cambio-status" class="lg:col-span-5 border border-slate-200/80 rounded-xl p-5 flex flex-col justify-between space-y-5">
+          <div class="space-y-5">
+            <div class="flex items-center gap-2 border-b border-slate-200 pb-3">
+              <span class="w-1.5 h-5 bg-orange-600 rounded-full"></span>
+              <h3 class="text-base font-bold text-slate-900">
+                Registrar Movimiento
+              </h3>
+            </div>
+
+            <!-- Select: Nuevo Estatus Permitido -->
+            <div>
+              <label for="select-nuevo-status" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Siguiente Estatus del Trámite <span class="text-orange-600">*</span>
+              </label>
+              <div class="relative">
+                <select
+                  id="select-nuevo-status"
+                  name="id_status_destino"
+                  required
+                  class="w-full appearance-none bg-transparent border-b border-slate-300 text-sm text-slate-800 font-medium py-2 pl-1 pr-8 focus:outline-none focus:border-orange-600 transition cursor-pointer"
+                >
+                  <option value="" disabled selected>-- Selecciona el siguiente estatus --</option>
+                  <option value="4">Respuesta Área</option>
+                </select>
+                <svg class="w-4 h-4 text-orange-600 absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1.5">
+                Solo se muestran los estatus permitidos a partir de <strong class="text-slate-600">Recepción Área</strong>.
+              </p>
+            </div>
+
+            <!-- Fecha del Movimiento -->
+            <div>
+              <label for="input-fecha-movimiento" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Fecha de Movimiento / Entrega <span class="text-orange-600">*</span>
+              </label>
+              <input
+                type="date"
+                id="input-fecha-movimiento"
+                name="fecha_movimiento"
+                required
+                class="w-full bg-transparent border-b border-slate-300 text-sm text-slate-800 py-2 px-1 focus:outline-none focus:border-orange-600 transition"
+              />
+            </div>
+
+            <!-- Campo Condicional (Visible cuando el estatus sea "Entrega Prevención") -->
+            <div id="campo-fecha-prevencion" class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="input-fecha-conteo-limite" class="block text-xs font-bold text-amber-900">
+                  Fecha Límite Prevención (5 días hábiles)
+                </label>
+                <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                  Plazo legal
+                </span>
+              </div>
+              <input
+                type="date"
+                id="input-fecha-conteo-limite"
+                name="fecha_conteo_limite"
+                class="w-full bg-white border border-amber-300 rounded-lg text-sm text-slate-800 py-1.5 px-2.5 focus:outline-none focus:border-orange-600 transition"
+              />
+              <p class="text-[11px] text-amber-800/80">
+                Al 6to día sin subsanar, el trámite pasará a Improcedencia.
+              </p>
+            </div>
+
+            <!-- Observaciones opcionales -->
+            <div>
+              <label for="input-observaciones" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Observaciones / Notas del Movimiento
+              </label>
+              <textarea
+                id="input-observaciones"
+                name="observaciones"
+                rows="2"
+                placeholder="Ej. Se turna oficio con número de folio interno..."
+                class="w-full bg-slate-50/70 border border-slate-200 rounded-lg text-sm text-slate-800 placeholder-slate-400 p-2.5 focus:outline-none focus:bg-white focus:border-orange-600 transition resize-none"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Botones de Acción -->
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+            <button
+              type="reset"
+              class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 rounded-lg transition cursor-pointer"
+            >
+              Limpiar
+            </button>
+
+            <button
+              type="submit"
+              class="inline-flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition shadow-sm cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              Guardar Cambio
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </section>
+
+  </div>
+</main>

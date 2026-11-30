@@ -33,6 +33,17 @@ model asentamiento {
   @@schema("SIGET_Xochimilco")
 }
 
+model catalogo_requisitos {
+  id_requisito                  Int                             @id @default(autoincrement())
+  nombre_requisito              String                          @db.VarChar(150)
+  descripcion                   String?
+  activo                        Boolean                         @default(true)
+  requisitos_tramite            requisitos_tramite[]
+  tramite_requisitos_entregados tramite_requisitos_entregados[]
+
+  @@schema("SIGET_Xochimilco")
+}
+
 model catalogo_tramites {
   id_catalogo_tramite           Int                             @id @default(autoincrement())
   clave_tramite                 String                          @unique @db.VarChar(50)
@@ -61,6 +72,17 @@ model contacto {
   fecha_actualizacion DateTime     @default(now()) @db.Timestamptz(6)
   peticionario        peticionario @relation(fields: [id_peticionario], references: [id_peticionario], onDelete: Cascade, map: "fk_contacto_peticionario")
 
+  @@schema("SIGET_Xochimilco")
+}
+
+model dias_inhabiles {
+  id_dia_inhabil Int      @id @default(autoincrement())
+  fecha          DateTime @unique @db.Date
+  descripcion    String   @db.VarChar(150)
+  anio           Int?     @default(dbgenerated("EXTRACT(year FROM fecha)")) @db.SmallInt
+  activo         Boolean  @default(true)
+
+  @@index([fecha], map: "idx_dias_inhabiles_fecha", where: raw("(activo = true)"))
   @@schema("SIGET_Xochimilco")
 }
 
@@ -198,12 +220,28 @@ model peticionario {
   @@schema("SIGET_Xochimilco")
 }
 
+model requisitos_tramite {
+  id_requisito_tramite Int                 @id @default(autoincrement())
+  id_catalogo_tramite  Int
+  id_requisito         Int
+  es_obligatorio       Boolean             @default(true)
+  orden                Int                 @default(1)
+  catalogo_tramites    catalogo_tramites   @relation(fields: [id_catalogo_tramite], references: [id_catalogo_tramite], onDelete: Cascade, onUpdate: NoAction)
+  catalogo_requisitos  catalogo_requisitos @relation(fields: [id_requisito], references: [id_requisito], onUpdate: NoAction)
+
+  @@unique([id_catalogo_tramite, id_requisito], map: "uq_requisitos_tramite")
+  @@schema("SIGET_Xochimilco")
+}
+
 model status_tramite {
-  id_status                 Int                         @id @default(autoincrement())
-  status_tramite            String                      @unique @db.VarChar(50)
-  clave                     String                      @unique @db.VarChar(4)
-  historial_estatus_tramite historial_estatus_tramite[]
-  tramites_registro         tramites_registro[]
+  id_status                                                                 Int                         @id @default(autoincrement())
+  status_tramite                                                            String                      @unique @db.VarChar(50)
+  clave                                                                     String                      @unique @db.VarChar(4)
+  historial_estatus_tramite                                                 historial_estatus_tramite[]
+  historico_tramite                                                         historico_tramite[]
+  status_transiciones_status_transiciones_id_status_destinoTostatus_tramite status_transiciones[]       @relation("status_transiciones_id_status_destinoTostatus_tramite")
+  status_transiciones_status_transiciones_id_status_origenTostatus_tramite  status_transiciones[]       @relation("status_transiciones_id_status_origenTostatus_tramite")
+  tramites_registro                                                         tramites_registro[]
 
   @@schema("SIGET_Xochimilco")
 }
@@ -232,6 +270,23 @@ model tipo_persona {
   @@schema("SIGET_Xochimilco")
 }
 
+model tramite_requisitos_entregados {
+  id_tramite_requisito Int                 @id @default(autoincrement())
+  id_tramite_registro  String              @db.Uuid
+  id_tramite           Int
+  id_requisito         Int
+  entregado            Boolean             @default(false)
+  fecha_entrega        DateTime?           @db.Timestamptz(6)
+  catalogo_requisitos  catalogo_requisitos @relation(fields: [id_requisito], references: [id_requisito], map: "fk_tre_catalogo_requisito")
+  catalogo_tramites    catalogo_tramites   @relation(fields: [id_tramite], references: [id_catalogo_tramite], map: "fk_tre_catalogo_tramite")
+  tramites_registro    tramites_registro   @relation(fields: [id_tramite_registro], references: [id_tramite_registro], onDelete: Cascade, map: "fk_tre_tramite_registro")
+
+  @@unique([id_tramite_registro, id_tramite, id_requisito], map: "uq_tramite_registro_tramite_requisito")
+  @@index([id_tramite], map: "idx_tre_id_tramite")
+  @@index([id_tramite_registro], map: "idx_tre_id_tramite_registro")
+  @@schema("SIGET_Xochimilco")
+}
+
 /// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model tramites_registro {
   id_tramite_registro           String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -248,6 +303,7 @@ model tramites_registro {
   fecha_actualizacion           DateTime                        @default(now()) @db.Timestamptz(6)
   id_domicilio                  Int
   historial_estatus_tramite     historial_estatus_tramite[]
+  historico_tramite             historico_tramite[]
   tramite_requisitos_entregados tramite_requisitos_entregados[]
   catalogo_tramites             catalogo_tramites               @relation(fields: [id_catalogo_tramite], references: [id_catalogo_tramite], map: "fk_registro_catalogo")
   peticionario                  peticionario                    @relation(fields: [id_peticionario], references: [id_peticionario], map: "fk_registro_peticionario")
@@ -269,6 +325,7 @@ model usuarios_sistema {
   fecha_creacion            DateTime                    @default(now()) @db.Timestamptz(6)
   fecha_actualizacion       DateTime                    @default(now()) @db.Timestamptz(6)
   historial_estatus_tramite historial_estatus_tramite[]
+  historico_tramite         historico_tramite[]
   tramites_registro         tramites_registro[]
   estado_usuarios           estado_usuarios             @relation(fields: [id_estado_usuarios], references: [id_estado_usuarios], map: "fk_usuario_estado")
   perfiles_usuarios         perfiles_usuarios           @relation(fields: [id_perfil], references: [id_perfil], map: "fk_usuario_perfil")
@@ -276,26 +333,30 @@ model usuarios_sistema {
   @@schema("SIGET_Xochimilco")
 }
 
-model catalogo_requisitos {
-  id_requisito                  Int                             @id @default(autoincrement())
-  nombre_requisito              String                          @db.VarChar(150)
-  descripcion                   String?
-  activo                        Boolean                         @default(true)
-  requisitos_tramite            requisitos_tramite[]
-  tramite_requisitos_entregados tramite_requisitos_entregados[]
+model historico_tramite {
+  id_historico_tramite String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id_tramite_registro  String            @db.Uuid
+  id_status            Int
+  id_usuario_registro  String            @db.Uuid
+  fecha_movimiento     DateTime          @default(now()) @db.Timestamptz(6)
+  fecha_conteo_limite  DateTime?         @db.Date
+  observaciones        String?
+  status_tramite       status_tramite    @relation(fields: [id_status], references: [id_status], onDelete: NoAction, onUpdate: NoAction, map: "fk_historico_status")
+  tramites_registro    tramites_registro @relation(fields: [id_tramite_registro], references: [id_tramite_registro], onDelete: Cascade, onUpdate: NoAction, map: "fk_historico_tramite_registro")
+  usuarios_sistema     usuarios_sistema  @relation(fields: [id_usuario_registro], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction, map: "fk_historico_usuario")
 
+  @@index([id_tramite_registro, fecha_movimiento(sort: Desc)], map: "idx_historico_tramite_registro_fecha")
   @@schema("SIGET_Xochimilco")
 }
 
-model requisitos_tramite {
-  id_requisito_tramite Int                 @id @default(autoincrement())
-  id_catalogo_tramite  Int
-  id_requisito         Int
-  es_obligatorio       Boolean             @default(true)
-  orden                Int                 @default(1)
-  catalogo_tramites    catalogo_tramites   @relation(fields: [id_catalogo_tramite], references: [id_catalogo_tramite], onDelete: Cascade, onUpdate: NoAction)
-  catalogo_requisitos  catalogo_requisitos @relation(fields: [id_requisito], references: [id_requisito], onUpdate: NoAction)
+model status_transiciones {
+  id_transicion                                                        Int            @id @default(autoincrement())
+  id_status_origen                                                     Int
+  id_status_destino                                                    Int
+  es_automatico                                                        Boolean        @default(false)
+  status_tramite_status_transiciones_id_status_destinoTostatus_tramite status_tramite @relation("status_transiciones_id_status_destinoTostatus_tramite", fields: [id_status_destino], references: [id_status], onDelete: NoAction, onUpdate: NoAction, map: "fk_transicion_destino")
+  status_tramite_status_transiciones_id_status_origenTostatus_tramite  status_tramite @relation("status_transiciones_id_status_origenTostatus_tramite", fields: [id_status_origen], references: [id_status], onDelete: NoAction, onUpdate: NoAction, map: "fk_transicion_origen")
 
-  @@unique([id_catalogo_tramite, id_requisito], map: "uq_requisitos_tramite")
+  @@unique([id_status_origen, id_status_destino], map: "uq_transicion_unica")
   @@schema("SIGET_Xochimilco")
 }

@@ -1,0 +1,19 @@
+---
+import HerramientasConsultaTramites from "../../components/forms/ingresos/HerramientasConsultaTramites.astro";
+import PruebaTablaTramites from "../../components/forms/ingresos/PruebaTablaTramites.astro";
+import TablaConsultaTramites from "../../components/forms/ingresos/TablaConsultaTramites.astro";
+import MainLayout from "../../layouts/MainLayout.astro";
+
+
+---
+
+<MainLayout titulo="C-T">
+    <main class="min-h-screen bg-slate-50 text-slate-800 p-4 sm:p-6">
+        <div class="w-full mx-auto space-y-6">
+            <HerramientasConsultaTramites />
+            <TablaConsultaTramites />
+        </div>
+    </main>
+</MainLayout>
+
+<script src="../../scripts/ingresos/consulta-tramite.ts" />
