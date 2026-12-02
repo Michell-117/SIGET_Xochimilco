@@ -83,7 +83,6 @@ export const registrarPeticionario = defineAction({
 
             throw new ActionError({
                 code: 'INTERNAL_SERVER_ERROR',
-                // Te mostrará en pantalla la razón exacta (ej. Foreign Key fallida, Registro duplicado, etc.)
                 message: error?.message || 'Error en la base de datos.',
             });
         }

@@ -13,6 +13,10 @@ const pIngreso = document.getElementById('detalle-fecha-ingreso') as HTMLParagra
 const pCompromiso = document.getElementById('detalle-fecha-compromiso') as HTMLParagraphElement;
 const pCaducidad = document.getElementById('detalle-fecha-caducidad') as HTMLParagraphElement;
 
+const inputIdTramite = document.getElementById('input-id-tramite_registro') as HTMLInputElement;
+const optionEstatus = document.getElementById('option-estatus') as HTMLOptionElement;
+const selectEstatus = document.getElementById('id_status') as HTMLOptionElement;
+
 botonBuscarFolio.addEventListener('click', async (e)=>{
     e.preventDefault();
     console.log('Hola desde el boton folio')
@@ -35,5 +39,23 @@ botonBuscarFolio.addEventListener('click', async (e)=>{
         pCompromiso.innerText = data.compromiso;
         pIngreso.innerText = data.ingreso;
         pCaducidad.innerText = data.caducidad;
+        optionEstatus.textContent = '-- Selecciona el estatus --';
+        selectEstatus.removeAttribute('disabled');
+        inputIdTramite.value = data.id_tramite_registro;
+
+        const estatusPosibles  = await actions.buscarEstatusTramite({id_status_origen:data.idEstatusActual})
+
+        if(estatusPosibles.error){
+            console.log(estatusPosibles.error)
+            optionEstatus.textContent = '-- Este trámite ya concluyó su flujo --';
+        }
+        if(estatusPosibles.data){
+            const opcionesEstatusHTML = estatusPosibles.data.map((estatus)=>{
+                return `<option value="${estatus.id_status}">${estatus.status_tramite}</option>`
+            }).join('');
+
+            const opcionInicial = `<option value="" disabled selected>-- Selecciona el siguiente estatus --</option>`;
+            selectEstatus.innerHTML = opcionInicial + opcionesEstatusHTML;
+        }
     };
 })

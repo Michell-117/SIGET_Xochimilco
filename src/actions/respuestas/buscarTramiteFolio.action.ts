@@ -16,6 +16,7 @@ export const buscarTramiteFolio = defineAction({
         const tramite  = await prisma.tramites_registro.findUnique({
             where:{folio},
             select:{
+                id_tramite_registro:true,
                 folio: true,
                 fecha_ingreso: true,
                 fecha_compromiso: true,
@@ -31,6 +32,7 @@ export const buscarTramiteFolio = defineAction({
                 status_tramite:{
                     select:{
                         status_tramite: true,
+                        id_status:true,
                     }
                 },
                 catalogo_tramites:{
@@ -76,10 +78,12 @@ export const buscarTramiteFolio = defineAction({
         const domicilioCompleto = `${tramite.domicilio.calle} #${tramite.domicilio.numero_exterior} ${tramite.domicilio.asentamiento.tipo_asentamiento.tipo_asentamiento} ${tramite.domicilio.asentamiento.asentamiento}, C.P. ${tramite.domicilio.asentamiento.codigo_postal}`;
 
         return {
+            id_tramite_registro: tramite.id_tramite_registro,
             nombreCompleto,
             domicilioCompleto,
             folio: tramite.folio,
             estatusActual: tramite.status_tramite.status_tramite,
+            idEstatusActual: tramite.status_tramite.id_status,
             claveTramite: tramite.catalogo_tramites.clave_tramite,
             nombreTramite: tramite.catalogo_tramites.nombre_tramite,
             compromiso: formatearSoloFecha(tramite.fecha_compromiso),
